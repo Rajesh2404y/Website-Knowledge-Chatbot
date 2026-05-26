@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>NexaMind</title>
+    <script>
+      window.tailwind = window.tailwind || {};
+      window.tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui"],
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body class="app-body">
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <a class="brand" href="/" aria-label="NexaMind">
+            <span class="brand-icon"><i data-lucide="message-square" class="h-5 w-5"></i></span>
+            <span class="brand-text">NexaMind</span>
+          </a>
+          <button id="collapseSidebar" class="icon-button" type="button" aria-label="Collapse sidebar">
+            <i data-lucide="panel-left-close" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Primary navigation">
+          <button class="nav-item nav-link active" type="button" data-target="dashboardView">
+            <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+            <span>Dashboard</span>
+          </button>
+          <button id="navChatButton" class="nav-item nav-link" type="button" data-target="chatView">
+            <i data-lucide="message-circle" class="h-5 w-5"></i>
+            <span>Chat</span>
+          </button>
+          <button class="nav-item nav-link" type="button" data-target="websitesView">
+            <i data-lucide="globe-2" class="h-5 w-5"></i>
+            <span>Websites</span>
+          </button>
+          <button class="nav-item nav-link" type="button" data-target="knowledgeView">
+            <i data-lucide="database" class="h-5 w-5"></i>
+            <span>Knowledge Base</span>
+          </button>
+          <button class="nav-item nav-link" type="button" data-target="historyView">
+            <i data-lucide="clock-3" class="h-5 w-5"></i>
+            <span>History</span>
+          </button>
+          <button class="nav-item nav-link" type="button" data-target="settingsView">
+            <i data-lucide="settings" class="h-5 w-5"></i>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <section id="history" class="sidebar-section history-section">
+          <div class="section-title">History</div>
+          <div id="sidebarRecentList" class="recent-list js-recent-list">
+            <p class="empty-text">No conversations yet.</p>
+          </div>
+        </section>
+      </aside>
+
+      <div id="mobileOverlay" class="mobile-overlay"></div>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="openSidebar" class="icon-button lg:hidden" type="button" aria-label="Open sidebar">
+              <i data-lucide="menu" class="h-5 w-5"></i>
+            </button>
+            <div>
+              <h1 id="pageHeading">Dashboard</h1>
+              <p id="pageHelp">Use the sidebar to navigate the app.</p>
+            </div>
+          </div>
+          <button id="themeToggle" class="icon-button" type="button" aria-label="Toggle theme">
+            <i data-lucide="moon" class="h-5 w-5 theme-icon-moon"></i>
+            <i data-lucide="sun" class="hidden h-5 w-5 theme-icon-sun"></i>
+          </button>
+        </header>
+
+        <section class="workspace-grid">
+          <section id="dashboardView" class="view-panel dashboard-panel">
+            <div class="status-card">
+              <h2>Dashboard</h2>
+              <p id="dashboardStatus">Index a website, then ask questions to explore its content.</p>
+            </div>
+            <div class="status-card">
+              <h2>Source summary</h2>
+              <p id="dashboardSourceTitle">No site indexed yet.</p>
+              <p class="helper-text" id="dashboardSourceSummary">The knowledge base starts after you add a website.</p>
+            </div>
+          </section>
+
+          <section id="chatView" class="view-panel chat-panel" hidden>
+            <div class="chat-card" aria-label="Chat">
+              <div class="card-header">
+                <div>
+                  <h2>Chat</h2>
+                  <p id="chatSourceLabel">No source selected</p>
+                </div>
+                <button id="newChatButton" class="secondary-button" type="button">New Chat</button>
+              </div>
+              <div id="messages" class="messages" aria-live="polite"></div>
+              <form id="chatForm" class="composer">
+                <textarea id="questionInput" rows="1" placeholder="Ask a question..." aria-label="Message"></textarea>
+                <button id="sendButton" class="send-button" type="submit" aria-label="Send">
+                  <i data-lucide="arrow-up" class="h-4 w-4"></i>
+                </button>
+              </form>
+            </div>
+            <aside id="upload" class="upload-card" aria-label="Upload">
+              <div class="card-header">
+                <div>
+                  <h2>Upload</h2>
+                  <p>PDF ingestion is not enabled yet.</p>
+                </div>
+                <i data-lucide="file-up" class="h-5 w-5"></i>
+              </div>
+              <label id="dropZone" class="drop-zone" for="fileInput">
+                <input id="fileInput" type="file" accept=".pdf" multiple class="hidden" />
+                <i data-lucide="file-text" class="h-5 w-5"></i>
+                <span>Choose PDFs</span>
+              </label>
+              <div id="filePreview" class="file-list"></div>
+            </aside>
+          </section>
+
+          <section id="websitesView" class="view-panel" hidden>
+            <div class="content-card websites-card">
+              <div class="card-header">
+                <div>
+                  <h2>Websites</h2>
+                  <p>Index a website to build your knowledge base.</p>
+                </div>
+              </div>
+              <form id="websiteScrapeForm" class="source-form website-form js-scrape-form">
+                <input id="websiteUrlInput" class="js-url-input" type="url" required placeholder="https://example.com" aria-label="Website URL" />
+                <button id="websiteScrapeButton" class="primary-button js-scrape-button" type="submit">Index</button>
+              </form>
+              <p id="websiteScrapeStatus" class="helper-text js-scrape-status">Add a website to begin.</p>
+              <div id="websitePipelineSteps" class="progress-bar js-pipeline-steps" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="source-summary website-card">
+                <div>
+                  <p id="websiteSiteTitle" class="source-title js-site-title">No source added</p>
+                  <p id="websiteSourceMeta" class="source-meta js-source-meta">Waiting for content.</p>
+                </div>
+                <span id="websiteIndexStatus" class="status-pill js-index-status">Empty</span>
+              </div>
+              <div class="source-count">
+                <span>Passages</span>
+                <strong id="websiteChunkCount" class="js-chunk-count">0</strong>
+              </div>
+              <p id="websiteCollectionName" class="hidden js-collection-name">-</p>
+            </div>
+          </section>
+
+          <section id="knowledgeView" class="view-panel" hidden>
+            <div class="chat-card">
+              <div class="card-header">
+                <div>
+                  <h2>Knowledge Base</h2>
+                  <p>Search the indexed content and review the knowledge to answer questions.</p>
+                </div>
+              </div>
+              <div class="source-summary">
+                <div>
+                  <p id="kbTitle" class="source-title">Knowledge base overview</p>
+                  <p id="kbMeta" class="source-meta">Use the Websites tab to index a site first.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="historyView" class="view-panel" hidden>
+            <div class="chat-card">
+              <div class="card-header">
+                <div>
+                  <h2>History</h2>
+                  <p>Review your recent questions and continue the conversation.</p>
+                </div>
+                <button id="clearHistoryButton" class="secondary-button" type="button">Clear history</button>
+              </div>
+              <div id="historyMessages" class="history-message-list">
+                <p class="empty-text">No conversations yet.</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="settingsView" class="view-panel" hidden>
+            <div class="chat-card">
+              <div class="card-header">
+                <div>
+                  <h2>Settings</h2>
+                  <p>Control your theme, reset the app, and clear stored data.</p>
+                </div>
+              </div>
+              <div class="settings-grid">
+                <div class="settings-item">
+                  <h3>Theme</h3>
+                  <button id="themeToggleButton" class="primary-button" type="button">Toggle theme</button>
+                </div>
+                <div class="settings-item">
+                  <h3>Reset data</h3>
+                  <button id="resetStateButton" class="primary-button" type="button">Reset app</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

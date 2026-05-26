@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
+pytest-cache-files-*/
+.venv/
+venv/
+env/
+chroma_db/
+scraped_data/
+uploads/
+*.log
+.env

@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_LLM_MODEL: qwen3:8b
+      OLLAMA_EMBED_MODEL: nomic-embed-text
+    volumes:
+      - ./chroma_db:/app/chroma_db
+      - ./scraped_data:/app/scraped_data
+      - ./uploads:/app/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
